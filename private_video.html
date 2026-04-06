@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instagram - Private Video</title>
+  <style>
+    /* Keeps everything locked and prevents scrolling */
+    body, html {
+      margin: 0; padding: 0; height: 100%; width: 100%;
+      background-color: #121212; color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex; justify-content: center; align-items: center;
+      overflow: hidden; 
+      user-select: none;
+    }
+
+    /* The bait button */
+    #play-btn {
+      padding: 15px 30px; font-size: 18px; font-weight: bold;
+      background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); 
+      color: white; border: none; border-radius: 8px;
+      cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+
+    /* The fake scary crash screen */
+    #fake-crash {
+      text-align: center;
+      display: none; /* Hidden until she clicks */
+      color: #ff3333;
+    }
+    
+    .glitch {
+      font-size: 2rem; font-family: monospace; font-weight: bold;
+      animation: flash 0.2s infinite;
+    }
+
+    @keyframes flash {
+      0% { opacity: 1; }
+      50% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <button id="play-btn">▶ Play Private Skit Draft</button>
+
+  <div id="fake-crash">
+    <div class="glitch">CRITICAL HARDWARE FAILURE</div>
+    <br>
+    <p style="font-family: monospace;">ERR_MEM_CORRUPT_0x892</p>
+    <p style="font-family: monospace;">Do not turn off device.</p>
+  </div>
+
+  <script>
+    const btn = document.getElementById('play-btn');
+    const crashScreen = document.getElementById('fake-crash');
+
+    // Synthesize a loud, annoying siren sound
+    function playSiren() {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      
+      osc.type = 'square'; // Harsh, electronic sound
+      gainNode.gain.value = 0.5; // Very loud
+      
+      // Siren frequency modulation
+      let freq = 400;
+      let up = true;
+      setInterval(() => {
+        if(up) freq += 30; else freq -= 30;
+        if(freq > 800) up = false;
+        if(freq < 400) up = true;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      }, 30);
+
+      osc.start();
+    }
+
+    // Spring the trap
+    btn.addEventListener('click', () => {
+      // 1. Hide the button
+      btn.style.display = 'none';
+      
+      // 2. Show the scary crash text
+      crashScreen.style.display = 'block';
+      
+      // 3. Try to force full screen so she can't easily see her status bar
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(err => console.log("Fullscreen blocked"));
+      }
+
+      // 4. BLAST THE SIREN
+      playSiren();
+    });
+  </script>
+</body>
+</html>
