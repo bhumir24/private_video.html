@@ -2,101 +2,248 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Instagram - Private Video</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>System Demo</title>
   <style>
-    /* Keeps everything locked and prevents scrolling */
-    body, html {
-      margin: 0; padding: 0; height: 100%; width: 100%;
-      background-color: #121212; color: #fff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      display: flex; justify-content: center; align-items: center;
-      overflow: hidden; 
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0a0a0a;
+      color: #00ff41;
+      font-family: 'Share Tech Mono', monospace;
+      height: 100dvh; width: 100vw;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
       user-select: none;
     }
 
-    /* The bait button */
-    #play-btn {
-      padding: 15px 30px; font-size: 18px; font-weight: bold;
-      background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); 
-      color: white; border: none; border-radius: 8px;
-      cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-    }
+    /* LANDING */
+    #landing { display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; padding: 32px; }
+    #landing h1 { font-size: clamp(1.2rem,5vw,2rem); color: #00ff41; letter-spacing: 2px; text-shadow: 0 0 12px #00ff41; }
+    #landing p  { color: #555; font-size: 0.85rem; }
 
-    /* The fake scary crash screen */
-    #fake-crash {
-      text-align: center;
-      display: none; /* Hidden until she clicks */
-      color: #ff3333;
+    #demo-btn {
+      padding: 16px 40px; font-size: 1.1rem; font-family: 'Share Tech Mono', monospace;
+      background: transparent; color: #00ff41; border: 2px solid #00ff41; border-radius: 4px;
+      cursor: pointer; letter-spacing: 3px; text-transform: uppercase;
+      box-shadow: 0 0 16px #00ff4166, inset 0 0 16px #00ff4111; transition: all 0.2s;
     }
-    
-    .glitch {
-      font-size: 2rem; font-family: monospace; font-weight: bold;
-      animation: flash 0.2s infinite;
-    }
+    #demo-btn:hover { background: #00ff4122; box-shadow: 0 0 28px #00ff41aa; }
 
-    @keyframes flash {
-      0% { opacity: 1; }
-      50% { opacity: 0; }
-      100% { opacity: 1; }
+    /* TERMINAL */
+    #terminal {
+      display: none; flex-direction: column;
+      width: min(96vw,600px); background: #020c02;
+      border: 1px solid #00ff41; border-radius: 6px;
+      box-shadow: 0 0 40px #00ff4144; overflow: hidden;
     }
+    .term-bar {
+      background: #0d1f0d; padding: 8px 14px; font-size: 0.75rem;
+      color: #00ff41aa; display: flex; gap: 8px; align-items: center;
+      border-bottom: 1px solid #00ff4133;
+    }
+    .dot { width:10px; height:10px; border-radius:50%; }
+    .d-r{background:#ff5f57}.d-y{background:#ffbd2e}.d-g{background:#28ca42}
+    #term-body {
+      padding: 16px; min-height: 220px; max-height: 52vh;
+      overflow-y: auto; font-size: clamp(0.68rem,2.4vw,0.88rem); line-height:1.65;
+    }
+    #term-body p        { color: #00ff41; }
+    #term-body p.warn   { color: #ffbd2e; }
+    #term-body p.err    { color: #ff5f57; }
+    #term-body p.ok     { color: #28ca42; }
+
+    /* PROGRESS */
+    #prog-wrap { padding: 0 16px 14px; display:none; }
+    #prog-label { font-size:0.72rem; color:#00ff41aa; margin-bottom:4px; }
+    #prog-bar-bg { height:8px; background:#0d1f0d; border-radius:2px; border:1px solid #00ff4144; overflow:hidden; }
+    #prog-bar-fill { height:100%; width:0%; background:linear-gradient(90deg,#00ff41,#00cc33); transition:width 0.05s linear; box-shadow:0 0 8px #00ff41; }
+
+    /* GRANTED */
+    #granted {
+      display:none; flex-direction:column; align-items:center; justify-content:center;
+      text-align:center; gap:16px; padding:32px;
+    }
+    #granted h2 {
+      font-size: clamp(1.8rem,8vw,3.5rem); color:#00ff41;
+      text-shadow: 0 0 30px #00ff41, 0 0 60px #00ff41; letter-spacing:4px;
+      animation: pulse 0.6s ease-in-out infinite alternate;
+    }
+    @keyframes pulse { from{text-shadow:0 0 20px #00ff41} to{text-shadow:0 0 60px #00ff41,0 0 90px #00ff4188} }
+    #granted p { color:#00ff4188; font-size:0.8rem; letter-spacing:2px; }
+
+    /* FLASH */
+    #flash-overlay { display:none; position:fixed; inset:0; z-index:9999; background:#000; }
   </style>
 </head>
 <body>
 
-  <button id="play-btn">▶ Play Private Skit Draft</button>
-
-  <div id="fake-crash">
-    <div class="glitch">CRITICAL HARDWARE FAILURE</div>
-    <br>
-    <p style="font-family: monospace;">ERR_MEM_CORRUPT_0x892</p>
-    <p style="font-family: monospace;">Do not turn off device.</p>
+  <div id="landing">
+    <h1>🔐 SECURE SYSTEM DEMO</h1>
+    <p>Tap below to launch the interactive demonstration</p>
+    <button id="demo-btn">▶ Try Demo</button>
   </div>
 
+  <div id="terminal">
+    <div class="term-bar">
+      <span class="dot d-r"></span><span class="dot d-y"></span><span class="dot d-g"></span>
+      <span style="margin-left:8px">root@sys — bash</span>
+    </div>
+    <div id="term-body"></div>
+    <div id="prog-wrap">
+      <div id="prog-label">Bypassing firewall… 0%</div>
+      <div id="prog-bar-bg"><div id="prog-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <div id="granted">
+    <h2>✅ ACCESS GRANTED</h2>
+    <p>ALL SYSTEMS COMPROMISED</p>
+  </div>
+
+  <div id="flash-overlay"></div>
+
   <script>
-    const btn = document.getElementById('play-btn');
-    const crashScreen = document.getElementById('fake-crash');
+    const landingEl = document.getElementById('landing');
+    const terminalEl= document.getElementById('terminal');
+    const termBody  = document.getElementById('term-body');
+    const progWrap  = document.getElementById('prog-wrap');
+    const progLabel = document.getElementById('prog-label');
+    const progFill  = document.getElementById('prog-bar-fill');
+    const grantedEl = document.getElementById('granted');
+    const flashEl   = document.getElementById('flash-overlay');
 
-    // Synthesize a loud, annoying siren sound
-    function playSiren() {
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gainNode = audioCtx.createGain();
-      
-      osc.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
-      
-      osc.type = 'square'; // Harsh, electronic sound
-      gainNode.gain.value = 0.5; // Very loud
-      
-      // Siren frequency modulation
-      let freq = 400;
-      let up = true;
-      setInterval(() => {
-        if(up) freq += 30; else freq -= 30;
-        if(freq > 800) up = false;
-        if(freq < 400) up = true;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      }, 30);
+    // ── AUDIO ──
+    let audioCtx, sirenOsc, sirenGain;
 
-      osc.start();
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     }
 
-    // Spring the trap
-    btn.addEventListener('click', () => {
-      // 1. Hide the button
-      btn.style.display = 'none';
-      
-      // 2. Show the scary crash text
-      crashScreen.style.display = 'block';
-      
-      // 3. Try to force full screen so she can't easily see her status bar
-      if (document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen().catch(err => console.log("Fullscreen blocked"));
+    function startSiren() {
+      ensureAudio();
+      sirenOsc  = audioCtx.createOscillator();
+      sirenGain = audioCtx.createGain();
+      sirenOsc.connect(sirenGain);
+      sirenGain.connect(audioCtx.destination);
+      sirenOsc.type = 'sawtooth';
+      sirenGain.gain.value = 1.0; // MAX volume
+      sirenOsc.frequency.value = 880;
+      // Wail up and down continuously
+      function wail() {
+        sirenOsc.frequency.linearRampToValueAtTime(1200, audioCtx.currentTime + 0.4);
+        sirenOsc.frequency.linearRampToValueAtTime(440,  audioCtx.currentTime + 0.8);
+        setTimeout(wail, 800);
       }
+      wail();
+      sirenOsc.start();
+    }
 
-      // 4. BLAST THE SIREN
-      playSiren();
+    function playGrantedChime() {
+      ensureAudio();
+      [[523,0],[659,0.1],[784,0.2],[1047,0.32]].forEach(([f,d]) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.connect(g); g.connect(audioCtx.destination);
+        o.type='sine'; o.frequency.value=f;
+        const t = audioCtx.currentTime + d;
+        g.gain.setValueAtTime(0.35, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+        o.start(t); o.stop(t + 0.3);
+      });
+    }
+
+    // ── VIBRATE ──
+    function vib(p) { if ('vibrate' in navigator) navigator.vibrate(p); }
+
+    // ── TERMINAL ──
+    // All lines appear super fast: ~60ms apart
+    const lines = [
+      { text:'$ initializing connection...',           cls:''    },
+      { text:'> scanning target — 192.168.1.1',       cls:''    },
+      { text:'> port scan: 22 80 443 8080',            cls:''    },
+      { text:'> loading exploit CVE-2024-0192',        cls:'warn'},
+      { text:'> brute-force SSH... [✓] SUCCESS',       cls:'ok'  },
+      { text:'> injecting payload...',                  cls:''    },
+      { text:'> firewall BYPASSED ✓',                  cls:'ok'  },
+      { text:'> privilege escalation — ROOT ✓',        cls:'ok'  },
+      { text:'> dumping credentials...',               cls:''    },
+      { text:'> extracting 4,821 records...',          cls:'warn'},
+      { text:'> SYSTEM FULLY COMPROMISED ◉',           cls:'err' },
+    ];
+
+    function addLine(text, cls) {
+      const p = document.createElement('p');
+      if (cls) p.className = cls;
+      p.textContent = text;
+      termBody.appendChild(p);
+      termBody.scrollTop = termBody.scrollHeight;
+    }
+
+    // Progress bar — blazes to 100% in ~600ms
+    function animateProgress(cb) {
+      progWrap.style.display = 'block';
+      let pct = 0;
+      const iv = setInterval(() => {
+        pct += 8 + Math.random() * 6;
+        if (pct >= 100) { pct = 100; clearInterval(iv); cb(); }
+        progFill.style.width = pct + '%';
+        progLabel.textContent = `Bypassing firewall… ${Math.floor(pct)}%`;
+      }, 40);
+    }
+
+    // Flash sequence — black & red
+    function startFlash() {
+      flashEl.style.display = 'block';
+      const colors = ['#000','#cc0000','#000','#ff0000','#000','#880000','#000','#ff0000'];
+      let i = 0;
+      const iv = setInterval(() => {
+        flashEl.style.background = colors[i % colors.length];
+        i++;
+        // Continuous heavy vibration bursts
+        vib([150, 50]);
+        if (i > 60) { clearInterval(iv); flashEl.style.background = '#cc0000'; vib([1000]); }
+      }, 80);
+    }
+
+    // ── MAIN CLICK ──
+    document.getElementById('demo-btn').addEventListener('click', () => {
+      ensureAudio();
+
+      // Fullscreen ASAP
+      try { document.documentElement.requestFullscreen(); } catch(e) {}
+      // Lock orientation landscape if possible (more disorienting)
+      try { screen.orientation.lock('portrait').catch(()=>{}); } catch(e) {}
+
+      landingEl.style.display = 'none';
+      terminalEl.style.display = 'flex';
+
+      // Blast ALL terminal lines rapidly (60ms apart)
+      lines.forEach((line, i) => {
+        setTimeout(() => addLine(line.text, line.cls), i * 60);
+      });
+
+      // At ~700ms start progress bar
+      setTimeout(() => {
+        animateProgress(() => {
+          // Progress done ~1.3s — show GRANTED immediately
+          terminalEl.style.display = 'none';
+          grantedEl.style.display = 'flex';
+          playGrantedChime();
+          vib([200, 80, 200, 80, 400]);
+
+          // 1.2s later → SIREN + FLASH + VIBRATE
+          setTimeout(() => {
+            grantedEl.style.display = 'none';
+            startSiren();      // continuous loud siren
+            startFlash();      // rapid black/red flashing
+            // Aggressive repeating vibration pattern
+            vib([300,80,300,80,600,80,300,80,300,80,1000,80,
+                 300,80,300,80,600,80,300,80,1000]);
+          }, 1200);
+        });
+      }, 700);
     });
   </script>
 </body>
