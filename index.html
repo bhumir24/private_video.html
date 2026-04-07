@@ -1,250 +1,372 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>System Demo</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Demo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100vw;height:100dvh;overflow:hidden;background:#000;font-family:'Share Tech Mono',monospace;user-select:none;}
 
-    body {
-      background: #0a0a0a;
-      color: #00ff41;
-      font-family: 'Share Tech Mono', monospace;
-      height: 100dvh; width: 100vw;
-      overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
-      user-select: none;
-    }
+/* ===== SCREENS ===== */
+.screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;}
+.screen.active{display:flex;}
 
-    /* LANDING */
-    #landing { display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; padding: 32px; }
-    #landing h1 { font-size: clamp(1.2rem,5vw,2rem); color: #00ff41; letter-spacing: 2px; text-shadow: 0 0 12px #00ff41; }
-    #landing p  { color: #555; font-size: 0.85rem; }
+/* ===== LANDING ===== */
+#s-land{background:#000;gap:28px;text-align:center;padding:32px;}
+#s-land h1{font-size:clamp(1rem,4.5vw,1.7rem);color:#00ff41;letter-spacing:3px;text-shadow:0 0 14px #00ff41;}
+#s-land p{color:#333;font-size:0.8rem;letter-spacing:1px;}
+#demo-btn{
+  margin-top:8px;padding:16px 44px;font-family:'Share Tech Mono',monospace;
+  font-size:1.05rem;letter-spacing:4px;text-transform:uppercase;
+  background:transparent;color:#00ff41;border:2px solid #00ff41;border-radius:3px;cursor:pointer;
+  box-shadow:0 0 18px #00ff4155,inset 0 0 12px #00ff4111;
+  animation:btnPulse 2s ease-in-out infinite;
+}
+@keyframes btnPulse{0%,100%{box-shadow:0 0 18px #00ff4155}50%{box-shadow:0 0 38px #00ff41cc,inset 0 0 20px #00ff4133}}
 
-    #demo-btn {
-      padding: 16px 40px; font-size: 1.1rem; font-family: 'Share Tech Mono', monospace;
-      background: transparent; color: #00ff41; border: 2px solid #00ff41; border-radius: 4px;
-      cursor: pointer; letter-spacing: 3px; text-transform: uppercase;
-      box-shadow: 0 0 16px #00ff4166, inset 0 0 16px #00ff4111; transition: all 0.2s;
-    }
-    #demo-btn:hover { background: #00ff4122; box-shadow: 0 0 28px #00ff41aa; }
+/* ===== MATRIX RAIN ===== */
+#s-matrix{background:#000;}
+#matrix-canvas{position:absolute;inset:0;width:100%;height:100%;}
+#matrix-msg{
+  position:relative;z-index:2;color:#00ff41;font-size:clamp(0.9rem,3.5vw,1.4rem);
+  letter-spacing:2px;text-shadow:0 0 20px #00ff41;opacity:0;
+  animation:fadeInUp 0.6s 0.5s forwards;
+}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 
-    /* TERMINAL */
-    #terminal {
-      display: none; flex-direction: column;
-      width: min(96vw,600px); background: #020c02;
-      border: 1px solid #00ff41; border-radius: 6px;
-      box-shadow: 0 0 40px #00ff4144; overflow: hidden;
-    }
-    .term-bar {
-      background: #0d1f0d; padding: 8px 14px; font-size: 0.75rem;
-      color: #00ff41aa; display: flex; gap: 8px; align-items: center;
-      border-bottom: 1px solid #00ff4133;
-    }
-    .dot { width:10px; height:10px; border-radius:50%; }
-    .d-r{background:#ff5f57}.d-y{background:#ffbd2e}.d-g{background:#28ca42}
-    #term-body {
-      padding: 16px; min-height: 220px; max-height: 52vh;
-      overflow-y: auto; font-size: clamp(0.68rem,2.4vw,0.88rem); line-height:1.65;
-    }
-    #term-body p        { color: #00ff41; }
-    #term-body p.warn   { color: #ffbd2e; }
-    #term-body p.err    { color: #ff5f57; }
-    #term-body p.ok     { color: #28ca42; }
+/* ===== SCAN TERMINAL ===== */
+#s-scan{background:#020c02;align-items:flex-start;justify-content:flex-start;padding:0;}
+#scan-box{
+  width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;
+  border:1px solid #00ff4133;
+}
+.scan-titlebar{
+  background:#0a1a0a;padding:10px 16px;font-size:0.72rem;color:#00ff4177;
+  border-bottom:1px solid #00ff4122;display:flex;align-items:center;gap:10px;flex-shrink:0;
+}
+.sdot{width:9px;height:9px;border-radius:50%;}
+.sr{background:#ff5f57}.sy{background:#ffbd2e}.sg{background:#28ca42}
+#scan-lines{flex:1;overflow-y:auto;padding:14px 16px;font-size:clamp(0.66rem,2.3vw,0.85rem);line-height:1.8;}
+#scan-lines p{color:#00ff41;white-space:pre;}
+#scan-lines p.w{color:#ffbd2e;}
+#scan-lines p.e{color:#ff4444;}
+#scan-lines p.g{color:#28ca42;}
+#scan-lines p.b{color:#4fc3f7;}
+#prog-area{flex-shrink:0;padding:8px 16px 14px;}
+#prog-lbl{font-size:0.7rem;color:#00ff4199;margin-bottom:5px;}
+#prog-bg{height:7px;background:#0a1a0a;border-radius:2px;overflow:hidden;border:1px solid #00ff4133;}
+#prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#00ff41,#00cc33);box-shadow:0 0 8px #00ff41;transition:width 0.04s linear;}
 
-    /* PROGRESS */
-    #prog-wrap { padding: 0 16px 14px; display:none; }
-    #prog-label { font-size:0.72rem; color:#00ff41aa; margin-bottom:4px; }
-    #prog-bar-bg { height:8px; background:#0d1f0d; border-radius:2px; border:1px solid #00ff4144; overflow:hidden; }
-    #prog-bar-fill { height:100%; width:0%; background:linear-gradient(90deg,#00ff41,#00cc33); transition:width 0.05s linear; box-shadow:0 0 8px #00ff41; }
+/* ===== GRANTED ===== */
+#s-granted{background:#000;gap:20px;text-align:center;}
+#granted-skull{font-size:clamp(3rem,14vw,7rem);animation:skullHover 0.5s ease-in-out infinite alternate;line-height:1.2;}
+@keyframes skullHover{from{transform:scale(1) rotate(-3deg)}to{transform:scale(1.07) rotate(3deg)}}
+#granted-txt{
+  font-size:clamp(1.6rem,7vw,3.2rem);color:#00ff41;letter-spacing:5px;
+  text-shadow:0 0 30px #00ff41,0 0 70px #00ff4166;
+  animation:grantPulse 0.4s ease-in-out infinite alternate;
+}
+@keyframes grantPulse{from{text-shadow:0 0 20px #00ff41}to{text-shadow:0 0 60px #00ff41,0 0 100px #00ff4188}}
+#granted-sub{color:#00ff4166;font-size:0.78rem;letter-spacing:3px;}
+#granted-info{color:#ff4444;font-size:0.72rem;letter-spacing:1px;margin-top:8px;animation:blink 0.6s step-end infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
 
-    /* GRANTED */
-    #granted {
-      display:none; flex-direction:column; align-items:center; justify-content:center;
-      text-align:center; gap:16px; padding:32px;
-    }
-    #granted h2 {
-      font-size: clamp(1.8rem,8vw,3.5rem); color:#00ff41;
-      text-shadow: 0 0 30px #00ff41, 0 0 60px #00ff41; letter-spacing:4px;
-      animation: pulse 0.6s ease-in-out infinite alternate;
-    }
-    @keyframes pulse { from{text-shadow:0 0 20px #00ff41} to{text-shadow:0 0 60px #00ff41,0 0 90px #00ff4188} }
-    #granted p { color:#00ff4188; font-size:0.8rem; letter-spacing:2px; }
+/* ===== SCARY FLASH ===== */
+#s-scary{background:#000;text-align:center;gap:0;}
+#scary-inner{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  width:100%;height:100%;padding:24px;
+  animation:screenShake 0.12s infinite;
+}
+@keyframes screenShake{
+  0%{transform:translate(0,0) rotate(0deg)}
+  20%{transform:translate(-5px,4px) rotate(-0.5deg)}
+  40%{transform:translate(5px,-4px) rotate(0.5deg)}
+  60%{transform:translate(-4px,5px) rotate(-0.3deg)}
+  80%{transform:translate(4px,-3px) rotate(0.4deg)}
+  100%{transform:translate(0,0) rotate(0deg)}
+}
+#scary-skull{font-size:clamp(4rem,18vw,9rem);filter:drop-shadow(0 0 20px red);animation:skullSpin 2s ease-in-out infinite;}
+@keyframes skullSpin{0%,100%{transform:scale(1)}50%{transform:scale(1.12) rotate(-4deg)}}
+#scary-title{
+  font-size:clamp(1.4rem,6vw,2.6rem);color:#ff0000;letter-spacing:4px;
+  text-shadow:0 0 20px #ff0000,0 0 40px #ff000088;
+  animation:glitch 0.15s infinite;
+}
+@keyframes glitch{
+  0%{transform:translate(0);clip-path:none}
+  20%{transform:translate(-3px,1px);color:#ff4444;clip-path:polygon(0 30%,100% 30%,100% 50%,0 50%)}
+  40%{transform:translate(3px,-1px);color:#ff0000;clip-path:none}
+  60%{transform:translate(-2px,2px);clip-path:polygon(0 65%,100% 65%,100% 80%,0 80%)}
+  80%{transform:translate(2px,-2px);color:#ff6666;clip-path:none}
+  100%{transform:translate(0);clip-path:none}
+}
+#scary-sub{color:#ff444488;font-size:clamp(0.65rem,2.5vw,0.85rem);letter-spacing:2px;line-height:1.8;}
+#scary-warning{
+  color:#ff0000;font-size:clamp(0.7rem,2.8vw,0.9rem);letter-spacing:2px;
+  border:1px solid #ff0000;padding:10px 20px;margin-top:8px;
+  box-shadow:0 0 20px #ff000066,inset 0 0 20px #ff000022;
+  animation:warnPulse 0.5s ease-in-out infinite alternate;
+}
+@keyframes warnPulse{from{box-shadow:0 0 10px #ff000066}to{box-shadow:0 0 30px #ff0000,inset 0 0 30px #ff000033}}
 
-    /* FLASH */
-    #flash-overlay { display:none; position:fixed; inset:0; z-index:9999; background:#000; }
-  </style>
+/* Scanline overlay */
+#scanlines{pointer-events:none;position:fixed;inset:0;z-index:100;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.18) 2px,rgba(0,0,0,0.18) 4px);
+  display:none;}
+</style>
 </head>
 <body>
 
-  <div id="landing">
-    <h1>🔐 SECURE SYSTEM DEMO</h1>
-    <p>Tap below to launch the interactive demonstration</p>
-    <button id="demo-btn">▶ Try Demo</button>
-  </div>
+<!-- Scanline overlay (always on top during scary) -->
+<div id="scanlines"></div>
 
-  <div id="terminal">
-    <div class="term-bar">
-      <span class="dot d-r"></span><span class="dot d-y"></span><span class="dot d-g"></span>
-      <span style="margin-left:8px">root@sys — bash</span>
+<!-- SCREEN 1: LANDING -->
+<div id="s-land" class="screen active">
+  <h1>⚡ SYSTEM DEMO v2.4</h1>
+  <p>Interactive security demonstration</p>
+  <button id="demo-btn">▶ &nbsp;TRY DEMO</button>
+  <p style="margin-top:16px;font-size:0.65rem;color:#1a1a1a;">© 2024 SecureDemo Inc.</p>
+</div>
+
+<!-- SCREEN 2: MATRIX RAIN -->
+<div id="s-matrix" class="screen">
+  <canvas id="matrix-canvas"></canvas>
+  <p id="matrix-msg">⚡ INITIALIZING BREACH PROTOCOL...</p>
+</div>
+
+<!-- SCREEN 3: SCAN TERMINAL -->
+<div id="s-scan" class="screen">
+  <div id="scan-box">
+    <div class="scan-titlebar">
+      <span class="sdot sr"></span><span class="sdot sy"></span><span class="sdot sg"></span>
+      <span style="margin-left:6px">root@PHANTOM — /bin/breach</span>
     </div>
-    <div id="term-body"></div>
-    <div id="prog-wrap">
-      <div id="prog-label">Bypassing firewall… 0%</div>
-      <div id="prog-bar-bg"><div id="prog-bar-fill"></div></div>
+    <div id="scan-lines"></div>
+    <div id="prog-area">
+      <div id="prog-lbl">Penetration progress: 0%</div>
+      <div id="prog-bg"><div id="prog-fill"></div></div>
     </div>
   </div>
+</div>
 
-  <div id="granted">
-    <h2>✅ ACCESS GRANTED</h2>
-    <p>ALL SYSTEMS COMPROMISED</p>
+<!-- SCREEN 4: GRANTED -->
+<div id="s-granted" class="screen">
+  <div id="granted-skull">💀</div>
+  <div id="granted-txt">ACCESS GRANTED</div>
+  <div id="granted-sub">ALL DEFENSES NEUTRALIZED</div>
+  <div id="granted-info">▶ UPLOADING DATA... DO NOT CLOSE ◀</div>
+</div>
+
+<!-- SCREEN 5: SCARY -->
+<div id="s-scary" class="screen">
+  <div id="scary-inner">
+    <div id="scary-skull">💀</div>
+    <div id="scary-title">YOU'VE BEEN HACKED</div>
+    <div id="scary-sub" id="scary-details">
+      DEVICE COMPROMISED<br>
+      CONTACTS ACCESSED<br>
+      PHOTOS UPLOADING...<br>
+      LOCATION TRACKED
+    </div>
+    <div id="scary-warning">⚠ DO NOT TURN OFF YOUR DEVICE ⚠</div>
   </div>
+</div>
 
-  <div id="flash-overlay"></div>
+<script>
+// ───── UTILS ─────
+const $ = id => document.getElementById(id);
+const screens = {land:'s-land',matrix:'s-matrix',scan:'s-scan',granted:'s-granted',scary:'s-scary'};
+function show(which) {
+  Object.values(screens).forEach(id => { $(id).classList.remove('active'); $(id).style.display='none'; });
+  const el = $(screens[which]);
+  el.style.display='flex';
+  el.classList.add('active');
+}
 
-  <script>
-    const landingEl = document.getElementById('landing');
-    const terminalEl= document.getElementById('terminal');
-    const termBody  = document.getElementById('term-body');
-    const progWrap  = document.getElementById('prog-wrap');
-    const progLabel = document.getElementById('prog-label');
-    const progFill  = document.getElementById('prog-bar-fill');
-    const grantedEl = document.getElementById('granted');
-    const flashEl   = document.getElementById('flash-overlay');
+// ───── AUDIO ─────
+let ctx;
+function ac() { if(!ctx) ctx=new(window.AudioContext||window.webkitAudioContext)(); }
 
-    // ── AUDIO ──
-    let audioCtx, sirenOsc, sirenGain;
+function tone(freq,dur,type='square',vol=0.08,t=0){
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.connect(g); g.connect(ctx.destination);
+  o.type=type; o.frequency.value=freq;
+  const st=ctx.currentTime+t;
+  g.gain.setValueAtTime(vol,st);
+  g.gain.exponentialRampToValueAtTime(0.0001,st+dur);
+  o.start(st); o.stop(st+dur+0.01);
+}
 
-    function ensureAudio() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function chime() {
+  [[523,.25,.5],[659,.25,.7],[784,.3,.9],[1047,.4,1.1]].forEach(([f,d,t])=>tone(f,d,'sine',.35,t));
+}
+
+let sirenIv, sirenNodes=[];
+function startSiren(){
+  ac();
+  // Two oscillators for a richer alarm
+  [0,6].forEach(offset=>{
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type='sawtooth'; o.frequency.value=880+offset;
+    g.gain.value=0.6;
+    o.start();
+    sirenNodes.push(o,g);
+    // Wail
+    function wail(up){
+      o.frequency.linearRampToValueAtTime(up?1400:440, ctx.currentTime+0.35);
+      setTimeout(()=>wail(!up), 350);
     }
+    wail(true);
+  });
+}
 
-    function startSiren() {
-      ensureAudio();
-      sirenOsc  = audioCtx.createOscillator();
-      sirenGain = audioCtx.createGain();
-      sirenOsc.connect(sirenGain);
-      sirenGain.connect(audioCtx.destination);
-      sirenOsc.type = 'sawtooth';
-      sirenGain.gain.value = 1.0; // MAX volume
-      sirenOsc.frequency.value = 880;
-      // Wail up and down continuously
-      function wail() {
-        sirenOsc.frequency.linearRampToValueAtTime(1200, audioCtx.currentTime + 0.4);
-        sirenOsc.frequency.linearRampToValueAtTime(440,  audioCtx.currentTime + 0.8);
-        setTimeout(wail, 800);
-      }
-      wail();
-      sirenOsc.start();
-    }
+function playDataBeep(i){ tone(200+i*80, 0.04, 'square', 0.04); }
 
-    function playGrantedChime() {
-      ensureAudio();
-      [[523,0],[659,0.1],[784,0.2],[1047,0.32]].forEach(([f,d]) => {
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.connect(g); g.connect(audioCtx.destination);
-        o.type='sine'; o.frequency.value=f;
-        const t = audioCtx.currentTime + d;
-        g.gain.setValueAtTime(0.35, t);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
-        o.start(t); o.stop(t + 0.3);
-      });
-    }
+// ───── VIBRATE ─────
+function vib(p){ if('vibrate' in navigator) navigator.vibrate(p); }
 
-    // ── VIBRATE ──
-    function vib(p) { if ('vibrate' in navigator) navigator.vibrate(p); }
-
-    // ── TERMINAL ──
-    // All lines appear super fast: ~60ms apart
-    const lines = [
-      { text:'$ initializing connection...',           cls:''    },
-      { text:'> scanning target — 192.168.1.1',       cls:''    },
-      { text:'> port scan: 22 80 443 8080',            cls:''    },
-      { text:'> loading exploit CVE-2024-0192',        cls:'warn'},
-      { text:'> brute-force SSH... [✓] SUCCESS',       cls:'ok'  },
-      { text:'> injecting payload...',                  cls:''    },
-      { text:'> firewall BYPASSED ✓',                  cls:'ok'  },
-      { text:'> privilege escalation — ROOT ✓',        cls:'ok'  },
-      { text:'> dumping credentials...',               cls:''    },
-      { text:'> extracting 4,821 records...',          cls:'warn'},
-      { text:'> SYSTEM FULLY COMPROMISED ◉',           cls:'err' },
-    ];
-
-    function addLine(text, cls) {
-      const p = document.createElement('p');
-      if (cls) p.className = cls;
-      p.textContent = text;
-      termBody.appendChild(p);
-      termBody.scrollTop = termBody.scrollHeight;
-    }
-
-    // Progress bar — blazes to 100% in ~600ms
-    function animateProgress(cb) {
-      progWrap.style.display = 'block';
-      let pct = 0;
-      const iv = setInterval(() => {
-        pct += 8 + Math.random() * 6;
-        if (pct >= 100) { pct = 100; clearInterval(iv); cb(); }
-        progFill.style.width = pct + '%';
-        progLabel.textContent = `Bypassing firewall… ${Math.floor(pct)}%`;
-      }, 40);
-    }
-
-    // Flash sequence — black & red
-    function startFlash() {
-      flashEl.style.display = 'block';
-      const colors = ['#000','#cc0000','#000','#ff0000','#000','#880000','#000','#ff0000'];
-      let i = 0;
-      const iv = setInterval(() => {
-        flashEl.style.background = colors[i % colors.length];
-        i++;
-        // Continuous heavy vibration bursts
-        vib([150, 50]);
-        if (i > 60) { clearInterval(iv); flashEl.style.background = '#cc0000'; vib([1000]); }
-      }, 80);
-    }
-
-    // ── MAIN CLICK ──
-    document.getElementById('demo-btn').addEventListener('click', () => {
-      ensureAudio();
-
-      // Fullscreen ASAP
-      try { document.documentElement.requestFullscreen(); } catch(e) {}
-      // Lock orientation landscape if possible (more disorienting)
-      try { screen.orientation.lock('portrait').catch(()=>{}); } catch(e) {}
-
-      landingEl.style.display = 'none';
-      terminalEl.style.display = 'flex';
-
-      // Blast ALL terminal lines rapidly (60ms apart)
-      lines.forEach((line, i) => {
-        setTimeout(() => addLine(line.text, line.cls), i * 60);
-      });
-
-      // At ~700ms start progress bar
-      setTimeout(() => {
-        animateProgress(() => {
-          // Progress done ~1.3s — show GRANTED immediately
-          terminalEl.style.display = 'none';
-          grantedEl.style.display = 'flex';
-          playGrantedChime();
-          vib([200, 80, 200, 80, 400]);
-
-          // 1.2s later → SIREN + FLASH + VIBRATE
-          setTimeout(() => {
-            grantedEl.style.display = 'none';
-            startSiren();      // continuous loud siren
-            startFlash();      // rapid black/red flashing
-            // Aggressive repeating vibration pattern
-            vib([300,80,300,80,600,80,300,80,300,80,1000,80,
-                 300,80,300,80,600,80,300,80,1000]);
-          }, 1200);
-        });
-      }, 700);
+// ───── MATRIX RAIN ─────
+let matrixRaf;
+function startMatrix(){
+  const canvas=$('matrix-canvas');
+  const W=canvas.width=window.innerWidth, H=canvas.height=window.innerHeight;
+  const ctx2=canvas.getContext('2d');
+  const cols=Math.floor(W/16);
+  const drops=Array(cols).fill(1);
+  const chars='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEF<>[]{}|\\!@#$%^&*';
+  function draw(){
+    ctx2.fillStyle='rgba(0,0,0,0.05)';
+    ctx2.fillRect(0,0,W,H);
+    ctx2.font='bold 15px Share Tech Mono,monospace';
+    drops.forEach((y,i)=>{
+      const ch=chars[Math.floor(Math.random()*chars.length)];
+      // Leading char bright white
+      ctx2.fillStyle='#afffaf';
+      ctx2.fillText(ch,i*16,y*16);
+      // Trail green
+      ctx2.fillStyle='#00ff41';
+      ctx2.fillText(chars[Math.floor(Math.random()*chars.length)],i*16,(y-1)*16);
+      if(y*16>H && Math.random()>0.975) drops[i]=0;
+      drops[i]++;
     });
-  </script>
+    matrixRaf=requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ───── SCAN TERMINAL ─────
+const scanData = [
+  {t:'',cls:''},
+  {t:'$ ./phantom --target=device --mode=deep-scan',cls:''},
+  {t:'',cls:''},
+  {t:'[*] Starting PHANTOM v4.2.1 ...........OK',cls:'g'},
+  {t:'[*] Binding to interface wlan0 ........OK',cls:'g'},
+  {t:'',cls:''},
+  {t:'[>] PHASE 1 — DEVICE FINGERPRINT',cls:'w'},
+  {t:'    Platform ............. '+navigator.platform,cls:'b'},
+  {t:'    Screen ............... '+screen.width+'×'+screen.height,cls:'b'},
+  {t:'    Pixel Ratio .......... '+devicePixelRatio+'x',cls:'b'},
+  {t:'    Touch Points ......... '+(navigator.maxTouchPoints||0),cls:'b'},
+  {t:'    Language ............. '+navigator.language,cls:'b'},
+  {t:'    Cores ................ '+(navigator.hardwareConcurrency||'?'),cls:'b'},
+  {t:'',cls:''},
+  {t:'[>] PHASE 2 — NETWORK INTERCEPT',cls:'w'},
+  {t:'    Spoofing MAC address ..... DONE',cls:'g'},
+  {t:'    ARP poisoning ............ ACTIVE',cls:'e'},
+  {t:'    SSL stripping ............ ENABLED',cls:'e'},
+  {t:'    Packet capture ........... RUNNING',cls:'e'},
+  {t:'',cls:''},
+  {t:'[>] PHASE 3 — PAYLOAD INJECTION',cls:'w'},
+  {t:'    Keystroke logger ......... INJECTED',cls:'e'},
+  {t:'    Camera module ............ LOADED',cls:'e'},
+  {t:'    Contact harvester ........ RUNNING',cls:'e'},
+  {t:'    GPS tracker .............. ACTIVE',cls:'e'},
+  {t:'',cls:''},
+  {t:'[!] BREACH COMPLETE — ALL MODULES ACTIVE',cls:'e'},
+  {t:'[!] UPLOADING TO REMOTE SERVER...',cls:'e'},
+];
+
+function runScan(onDone){
+  const container=$('scan-lines');
+  let i=0;
+  function next(){
+    if(i>=scanData.length){ runProgress(onDone); return; }
+    const {t,cls}=scanData[i++];
+    const p=document.createElement('p');
+    if(cls)p.className=cls;
+    p.textContent=t;
+    container.appendChild(p);
+    container.scrollTop=container.scrollHeight;
+    if(t) playDataBeep(i);
+    setTimeout(next, t?55:20);
+  }
+  next();
+}
+
+function runProgress(onDone){
+  const fill=$('prog-fill'), lbl=$('prog-lbl');
+  let pct=0;
+  const iv=setInterval(()=>{
+    pct+=7+Math.random()*5;
+    if(pct>=100){pct=100;clearInterval(iv);setTimeout(onDone,300);}
+    fill.style.width=pct+'%';
+    lbl.textContent=`Penetration progress: ${Math.floor(pct)}%`;
+    vib(8);
+  },40);
+}
+
+// ───── FLASH BG ─────
+let flashIv;
+function startFlash(){
+  const el=$('s-scary');
+  const cols=['#000','#1a0000','#000','#330000','#000','#4d0000','#000','#660000','#000','#cc0000'];
+  let i=0;
+  flashIv=setInterval(()=>{ el.style.background=cols[i++%cols.length]; },90);
+}
+
+// ───── MAIN FLOW ─────
+$('demo-btn').addEventListener('click',()=>{
+  ac();
+  try{document.documentElement.requestFullscreen();}catch(e){}
+  try{screen.orientation.lock('portrait').catch(()=>{});}catch(e){}
+
+  // Phase 1 — Matrix rain (1.8s)
+  show('matrix');
+  startMatrix();
+  tone(120,1.5,'sine',0.2);
+
+  setTimeout(()=>{
+    cancelAnimationFrame(matrixRaf);
+
+    // Phase 2 — Scan (~2.5s)
+    show('scan');
+    vib([50,30,50,30,50]);
+    runScan(()=>{
+
+      // Phase 3 — Granted (1.5s)
+      show('granted');
+      chime();
+      vib([100,60,100,60,300]);
+
+      setTimeout(()=>{
+
+        // Phase 4 — SCARY
+        show('scary');
+        $('scanlines').style.display='block';
+        startSiren();
+        startFlash();
+        // Aggressive repeating vibration
+        vib([400,100,400,100,800,100,400,100,400,100,1000,100,
+             400,100,400,100,800,100,1000,100,1000]);
+
+      },1800);
+    });
+  },1800);
+});
+</script>
 </body>
 </html>
